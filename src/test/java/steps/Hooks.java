@@ -97,6 +97,7 @@ public class Hooks{
 
     @AfterAll
     public static void afterAll() {
+        DriverContext.quitDriver();
         System.out.println("Finalizaron todas las pruebas.");
     }
 }

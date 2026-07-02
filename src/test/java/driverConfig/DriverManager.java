@@ -29,6 +29,8 @@ public class DriverManager {
 	private static final String ZONA_HORARIA_SERVIDOR = "America/Santiago";
 
 	protected void resolveDriver(Navegador nav, String ambURL) throws MalformedURLException {
+		quitDriver();
+
 		String os = System.getProperty("os.name").toLowerCase();
 		String tzProp = System.getProperty("timezone");
 		if (tzProp != null && !tzProp.trim().isEmpty()) {
@@ -246,6 +248,18 @@ public class DriverManager {
 
 	protected WebDriver getDriver() {
 		return driver;
+	}
+
+	protected void quitDriver() {
+		if (driver != null) {
+			try {
+				driver.quit();
+			} catch (Exception e) {
+				System.out.println("Error al cerrar el navegador: " + e.getMessage());
+			} finally {
+				driver = null;
+			}
+		}
 	}
 }
 

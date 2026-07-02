@@ -43,9 +43,8 @@ public class DriverContext {
   
   public static void quitDriver() {
 	  if (driverManager != null) {
-		  driverManager.getDriver().quit();
+		  driverManager.quitDriver();
       }
-  
   }
   
 }
