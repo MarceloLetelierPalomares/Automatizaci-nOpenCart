@@ -1,0 +1,39 @@
+---
+description: 
+globs: 
+alwaysApply: true
+---
+Convención de nombres:
+- Cada nombre de localizador debe comenzar con un subfijo que identifique su tipo de    elemento HTML.
+- Después del subfijo, concatena el nombre base del elemento usando camelCase.
+- Utiliza los siguientes subfijos según el tipo de elemento:
+  - Elementos de entrada (<input>, <textarea>) → `input`
+  - Botones (<button>, <input type="submit">, <input type="button">) → `btn`
+  - Etiquetas (<label>) → `lbl`
+  - Imágenes (<img>) → `img`
+  - Enlaces (<a>) → `lnk`
+  - Listas desplegables (<select>) → `ddl`
+  - Casillas de verificación (<input type="checkbox">) → `chk`
+  - Botones de opción (<input type="radio">) → `rdo`
+  - Tablas (<table>) → `tbl`
+  - Contenedores generales o tarjetas (<div>) → `div`
+  - Elementos en línea como etiquetas o badges (<span>) → `spn`
+
+Reglas:
+- Usa camelCase para todo el nombre de la variable (por ejemplo: `btnSubmit`, `lblUserName`, `imgLogo`).
+- No uses guiones bajos ni medios.
+- Usa camelCase al combinar el subfijo con el nombre base.
+- Genera localizadores en Java utilizando PageFactory
+- Asegúrate de que el subfijo refleje el rol semántico del elemento HTML (por ejemplo, si un <div> actúa como botón, usa `btn`).
+- Si el rol del elemento es ambiguo, consúltalo con el usuario o infiérelo a partir de atributos como `role`, `type` o `class`.
+
+Estrategia de Localización
+- Usa anotaciones `@FindBy` con XPath, CSS o ID según su estabilidad y legibilidad.
+- Usa IDs cuando están disponibles para mayor estabilidad, prefiere el uso de ID antes que XPath; usa XPath solo cuando no haya   mejor alternativa
+- Escribe XPaths que sean cortos, estables y resistentes a cambios en la interfaz.
+- Evita usar índices en los XPath (ej.: `//div[3]`) a menos que sea estrictamente necesario.
+- Los xpath deben ser relativos, no absolutos
+- Evita ocupar las etiquetas del html para los xpath, siempre que sea posible ocupa * en lugar de la etiqueta del html
+- Usa `contains()` en XPath para hacer coincidencias parciales cuando los valores son dinámicos.
+- Incluye comentarios en localizadores complejos o no evidentes.
+- Evita duplicar localizadores—reutiliza o refactoriza si varios elementos usan el mismo XPath o selector.

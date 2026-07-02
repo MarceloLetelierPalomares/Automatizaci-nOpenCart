@@ -1,0 +1,168 @@
+// build.gradle
+
+buildscript {
+    repositories {
+        mavenCentral()
+    }
+}
+
+plugins {
+    id "java"
+    id "io.qameta.allure" version "2.12.0"
+    
+}
+
+defaultTasks 'test'
+
+group 'cl.tsoft'
+version '1.0'
+
+layout.buildDirectory.set(layout.projectDirectory.dir(".gradle-build"))
+
+repositories {
+    mavenCentral()
+}
+
+allure {
+    version = "2.24.0"
+    autoconfigure = true
+    aspectjweaver = true
+}
+
+compileJava {
+    options.encoding = "UTF-8"
+}
+
+compileTestJava {
+    options.encoding = "UTF-8"
+    options.compilerArgs += ["-proc:none"]
+}
+
+dependencies {
+
+    // ===========================
+    // 👍 JUnit 5
+    // ===========================
+    testImplementation 'org.junit.jupiter:junit-jupiter-api:5.10.0'
+    testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine:5.10.0'
+
+    // ===========================
+    // 👍 JUnit 4 (para compatibilidad con código legacy)
+    // ===========================
+    testImplementation 'junit:junit:4.13.2'
+    testRuntimeOnly 'org.junit.vintage:junit-vintage-engine:5.10.0'
+
+    // ===========================
+    // 👍 Selenium + WebDriverManager
+    // ===========================
+    implementation 'org.seleniumhq.selenium:selenium-java:4.33.0'
+    implementation 'io.github.bonigarcia:webdrivermanager:6.1.0'
+
+    // ===========================
+    // 👍 Cucumber 7
+    // ===========================
+    testImplementation 'io.cucumber:cucumber-junit-platform-engine:7.14.0'
+    testImplementation 'io.cucumber:cucumber-junit:7.14.0'
+    implementation 'io.cucumber:cucumber-java:7.14.0'
+    testImplementation 'io.cucumber:cucumber-picocontainer:7.14.0'
+
+    // ===========================
+    // 👍 Allure 2.24.0 — Nuevo Reporte
+    // ===========================
+    implementation 'io.qameta.allure:allure-cucumber7-jvm:2.24.0'
+    implementation 'io.qameta.allure:allure-java-commons:2.24.0'
+    testImplementation 'io.qameta.allure:allure-junit5:2.24.0'
+
+    // Para evidencias / JSON
+    implementation 'com.google.code.gson:gson:2.10'
+
+    // ===========================
+    // 👍 Logging (SLF4J + Log4j2)
+    // ===========================
+    implementation 'org.slf4j:slf4j-api:2.0.9'
+    implementation 'org.apache.logging.log4j:log4j-core:2.20.0'
+    implementation 'org.apache.logging.log4j:log4j-slf4j2-impl:2.20.0'
+
+    // ===========================
+    // ❌ Eliminados por conflictos
+    // (NO compatibles con Allure)
+    // ===========================
+    // Extent Reports:
+    // implementation 'tech.grasshopper:extentreports-cucumber7-adapter:1.14.0'
+    // implementation 'com.aventstack:extentreports:5.1.0'
+}
+
+test {
+    dependsOn assemble, compileTestJava
+    jvmArgs '--enable-preview'
+    useJUnitPlatform()
+
+    // 1) Crear carpeta results/ antes de ejecutar
+    doFirst {
+        file("results").mkdirs()
+    }
+
+    systemProperty "cucumber.filter.tags", findProperty('tags') ?: ''
+}
+
+configurations {
+    cucumberRuntime {
+        extendsFrom testImplementation
+    }
+}
+
+static def processTestTags(tags) {
+    def orTags = tags.split(",").collect { it.trim() }
+    def newOrTags = []
+    orTags.each { orTag ->
+        if (orTag.contains("|")) {
+            def andTags = orTag.split("\\|").collect { it.trim() }.join(" and ")
+            newOrTags.add("(${andTags})")
+        } else {
+            newOrTags.add(orTag)
+        }
+    }
+    return newOrTags.join(" or ")
+}
+
+def tags = (findProperty('tags') == null) ? 'not @Ignore' : findProperty('tags') + ' and not @Ignore'
+def threads = (findProperty('threads') == null) ? 0 : findProperty('threads')
+
+// ==========================================
+// RUN CUCUMBER
+// ==========================================
+task runWithCucumber(type: JavaExec) {
+    dependsOn assemble, testClasses
+    classpath = configurations.cucumberRuntime + sourceSets.main.output + sourceSets.test.output
+    mainClass = "io.cucumber.core.cli.Main"
+
+    // Asegurar carpeta results/
+    doFirst {
+        file("results").mkdirs()
+    }
+
+    systemProperty "cucumber.filter.tags", findProperty('tags') ?: ''
+
+    args = [
+            '--plugin', 'pretty',
+            '--plugin', 'json:results/cucumber.json',
+            '--plugin', 'junit:results/cucumber.xml',
+            '--plugin', 'io.qameta.allure.cucumber7jvm.AllureCucumber7Jvm',
+            '--glue', 'steps.Hooks',
+            '--glue', 'steps.OpenCart',
+            'src/test/resources/features/OpenCart',
+            '--tags', processTestTags(tags)
+    ]
+
+    def env = findProperty('env') ?: System.getenv('TEST_ENV') ?: 'qa'
+    systemProperty "env", env
+
+    def nav = findProperty('nav') ?: System.getenv('nav') ?: 'Chrome'
+    systemProperty "nav", nav
+
+    // Zona horaria para que "Hoy" en el filtro coincida con el servidor (ej. Azure suele usar UTC).
+    // Uso: -P timezone=America/Santiago
+    if (findProperty('timezone') != null) {
+        systemProperty "timezone", findProperty('timezone')
+    }
+}

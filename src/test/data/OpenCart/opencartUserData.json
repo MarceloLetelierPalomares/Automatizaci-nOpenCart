@@ -1,0 +1,29 @@
+{
+  "qa": {
+    "UsuarioNuevo": {
+      "firstName": "Selenium",
+      "lastName": "Test",
+      "telephone": "1234567890",
+      "password": "Prueba2026",
+      "emailPrefix": "PruebaWalmart",
+      "emailDomain": "@gmail.com"
+    },
+    "UsuarioPrueba": {
+      "email": "PruebaWalmart@gmail.com",
+      "password": "Prueba2026"
+    },
+    "walmartChile": {
+      "firstName": "Prueba",
+      "lastName": "Walmart",
+      "email": "PruebaWalmart@gmail.com",
+      "telephone": "912345678",
+      "company": "Walmart",
+      "address": "Av. Providencia 1234",
+      "city": "Santiago",
+      "postCode": "7500000",
+      "country": "Chile",
+      "region": "Region Metropolitana",
+      "comment": "Orden de prueba automatizada Walmart Chile"
+    }
+  }
+}
